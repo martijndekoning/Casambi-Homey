@@ -23,7 +23,7 @@
   "scripts": {
     "lint": "eslint .",
     "build": "tsc",
-    "test": "ts-node test/client.mock.ts && ts-node test/device.mock.ts"
+    "test": "ts-node test/client.mock.ts && ts-node test/device.mock.ts && ts-node test/app.mock.ts"
   },
   "engines": {
     "node": ">=12.16.1"
