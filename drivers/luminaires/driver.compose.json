@@ -4,15 +4,19 @@
   },
   "class": "light",
   "capabilities": [
-    "light_saturation",
-    "light_temperature",
+    "onoff",
     "dim",
     "light_hue",
-    "light_mode",
-    "onoff"
+    "light_saturation",
+    "casambi_white"
   ],
-  "platforms": ["local", "cloud"],
-  "connectivity": ["cloud"],
+  "platforms": [
+    "local",
+    "cloud"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
   "images": {
     "small": "{{driverAssetsPath}}/images/small.png",
     "large": "{{driverAssetsPath}}/images/large.png",
@@ -23,16 +27,24 @@
     {
       "id": "username",
       "type": "text",
-      "label": { "en": "E-mail address" },
+      "label": {
+        "en": "E-mail address"
+      },
       "value": "john@doe.com",
-      "hint": { "en": "The e-mail address of the user." }
+      "hint": {
+        "en": "The e-mail address of the user."
+      }
     },
     {
       "id": "password",
       "type": "password",
-      "label": { "en": "Password" },
+      "label": {
+        "en": "Password"
+      },
       "value": "Secret",
-      "hint": { "en": "The password of the user." }
+      "hint": {
+        "en": "The password of the user."
+      }
     }
   ],
   "pair": [
@@ -43,22 +55,36 @@
         "title": {
           "en": "Login at Casambi"
         },
-        "usernameLabel": { "en": "E-mail address" },
-        "usernamePlaceholder": { "en": "john@doe.com" },
-        "passwordLabel": { "en": "Password" },
-        "passwordPlaceholder": { "en": "Password" }
-
+        "usernameLabel": {
+          "en": "E-mail address"
+        },
+        "usernamePlaceholder": {
+          "en": "john@doe.com"
+        },
+        "passwordLabel": {
+          "en": "Password"
+        },
+        "passwordPlaceholder": {
+          "en": "Password"
+        }
       }
     },
     {
       "id": "select_network",
-      "options": { "singular": true },
-      "navigation": { "next": "list_devices" }
+      "options": {
+        "singular": true
+      },
+      "navigation": {
+        "next": "list_devices"
+      }
     },
     {
       "id": "list_devices",
       "template": "list_devices",
-      "navigation": { "prev":  "select_network", "next": "add_devices" }
+      "navigation": {
+        "prev": "select_network",
+        "next": "add_devices"
+      }
     },
     {
       "id": "add_devices",

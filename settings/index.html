@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+<head>
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    .account { margin-bottom: 1.5em; }
+    .account h2 { font-size: 1.1em; margin: 0 0 .3em; word-break: break-all; }
+    .meta { color: #888; margin: 0 0 .6em; }
+    .msg { margin-top: .5em; }
+    .msg.ok { color: #2a8a2a; }
+    .msg.err { color: #c0392b; }
+  </style>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title" data-i18n="settings.title"></h1>
+    <p class="homey-subtitle" data-i18n="settings.intro"></p>
+  </header>
+
+  <div id="accounts"></div>
+  <p id="empty" class="homey-form-helper" style="display:none" data-i18n="settings.no_accounts"></p>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      var container = document.getElementById('accounts');
+
+      function el(tag, attrs, text) {
+        var e = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+        if (text) e.textContent = text;
+        return e;
+      }
+
+      function render(accounts) {
+        container.innerHTML = '';
+        if (!accounts.length) { document.getElementById('empty').style.display = 'block'; return; }
+        accounts.forEach(function (acc) {
+          var box = el('fieldset', { class: 'homey-form-fieldset account' });
+          box.appendChild(el('h2', {}, acc.username));
+          box.appendChild(el('p', { class: 'meta' }, Homey.__('settings.devices', { count: acc.devices })));
+
+          var group = el('div', { class: 'homey-form-group' });
+          group.appendChild(el('label', { class: 'homey-form-label' }, Homey.__('settings.new_password')));
+          var input = el('input', { class: 'homey-form-input', type: 'password', autocomplete: 'new-password' });
+          group.appendChild(input);
+          box.appendChild(group);
+
+          var button = el('button', { class: 'homey-button-primary-full' }, Homey.__('settings.save'));
+          var msg = el('p', { class: 'msg' });
+          button.addEventListener('click', function () {
+            if (!input.value) return;
+            button.disabled = true;
+            msg.className = 'msg';
+            msg.textContent = Homey.__('settings.checking');
+            Homey.api('PUT', '/accounts', { username: acc.username, password: input.value }, function (err, result) {
+              button.disabled = false;
+              input.value = '';
+              if (err) {
+                msg.className = 'msg err';
+                msg.textContent = err.message || String(err);
+              } else {
+                msg.className = 'msg ok';
+                msg.textContent = Homey.__('settings.saved', { count: result.devices });
+              }
+            });
+          });
+          box.appendChild(button);
+          box.appendChild(msg);
+          container.appendChild(box);
+        });
+      }
+
+      Homey.api('GET', '/accounts', null, function (err, accounts) {
+        if (err) return Homey.alert(err.message || String(err));
+        render(accounts || []);
+      });
+      Homey.ready();
+    }
+  </script>
+</body>
+</html>

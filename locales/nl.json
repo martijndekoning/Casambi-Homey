@@ -1,9 +1,27 @@
 {
   "pair": {
     "list_networks": {
-      "title": "Selecteer het Casambi netwoek",
+      "title": "Selecteer het Casambi-netwerk",
       "nonew": "Geen netwerken gevonden",
       "loading": "Ophalen"
     }
+  },
+  "device": {
+    "offline": "Lamp is offline in het Casambi-netwerk"
+  },
+  "settings": {
+    "title": "Casambi-accounts",
+    "intro": "Wijzig hier het wachtwoord van een Casambi-account. Het wordt gecontroleerd bij Casambi en meteen toegepast op alle lampen van dat account.",
+    "no_accounts": "Er zijn nog geen Casambi-lampen toegevoegd.",
+    "devices": "__count__ lamp(en)",
+    "new_password": "Nieuw wachtwoord",
+    "save": "Opslaan voor alle lampen",
+    "checking": "Controleren bij Casambi…",
+    "saved": "Opgeslagen voor __count__ lamp(en)."
+  },
+  "errors": {
+    "account_not_found": "Casambi-account niet gevonden",
+    "missing_fields": "Vul een e-mailadres en wachtwoord in",
+    "login_failed": "Casambi accepteert dit wachtwoord niet"
   }
 }

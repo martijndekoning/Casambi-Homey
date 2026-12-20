@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.synplyworks.casambi",
-  "version": "0.4.0",
+  "version": "2.1.0",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "brandColor": "#FFA500",
@@ -31,8 +31,7 @@
     "xlarge": "/assets/images/xlarge.png"
   },
   "author": {
-    "name": "Leon van der Ree",
-    "email": "leon@synplyworks.com"
+    "name": "Martijn de Koning"
   },
   "contributing": {
     "donate": {
@@ -42,10 +41,86 @@
     }
   },
   "bugs": {
-    "url": "https://github.com/lvanderree/com.synplyworks.casambi/issues"
+    "url": "https://github.com/martijndekoning/Casambi-Homey/issues"
   },
   "homeyCommunityTopicId": 42512,
-  "source": "https://github.com/lvanderree/com.synplyworks.casambi",
+  "source": "https://github.com/martijndekoning/Casambi-Homey",
+  "api": {
+    "getAccounts": {
+      "method": "GET",
+      "path": "/accounts"
+    },
+    "updatePassword": {
+      "method": "PUT",
+      "path": "/accounts"
+    }
+  },
+  "flow": {
+    "actions": [
+      {
+        "id": "activate_scene",
+        "title": {
+          "en": "Activate Casambi scene",
+          "nl": "Casambi-scène activeren"
+        },
+        "titleFormatted": {
+          "en": "Activate scene [[scene]] at [[level]]",
+          "nl": "Activeer scène [[scene]] op [[level]]"
+        },
+        "hint": {
+          "en": "Sets all lights of a Casambi scene in one command. A level of 0% turns the scene off.",
+          "nl": "Zet alle lampen van een Casambi-scène in één opdracht. Niveau 0% zet de scène uit."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "scene",
+            "placeholder": {
+              "en": "Scene",
+              "nl": "Scène"
+            }
+          },
+          {
+            "type": "range",
+            "name": "level",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "label": "%",
+            "labelMultiplier": 100,
+            "labelDecimals": 0
+          }
+        ]
+      },
+      {
+        "id": "set_white",
+        "title": {
+          "en": "Set white channel",
+          "nl": "Witkanaal instellen"
+        },
+        "titleFormatted": {
+          "en": "Set white channel to [[level]]%",
+          "nl": "Zet witkanaal op [[level]]%"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=luminaires&capabilities=casambi_white"
+          },
+          {
+            "type": "range",
+            "name": "level",
+            "min": 0,
+            "max": 100,
+            "step": 1,
+            "label": "%",
+            "labelDecimals": 0
+          }
+        ]
+      }
+    ]
+  },
   "drivers": [
     {
       "name": {
@@ -53,12 +128,11 @@
       },
       "class": "light",
       "capabilities": [
-        "light_saturation",
-        "light_temperature",
+        "onoff",
         "dim",
         "light_hue",
-        "light_mode",
-        "onoff"
+        "light_saturation",
+        "casambi_white"
       ],
       "platforms": [
         "local",
@@ -143,5 +217,25 @@
       ],
       "id": "luminaires"
     }
-  ]
+  ],
+  "capabilities": {
+    "casambi_white": {
+      "type": "number",
+      "title": {
+        "en": "White channel",
+        "nl": "Witkanaal"
+      },
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "units": {
+        "en": "%"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "insights": false
+    }
+  }
 }

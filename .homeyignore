@@ -1,3 +1,6 @@
 lib/test*
 /energydevices.json
 /archive/*
+/test/
+/eslint.config.mjs
+/env.json.example

@@ -1,0 +1,29 @@
+{
+  "id": "activate_scene",
+  "title": { "en": "Activate Casambi scene", "nl": "Casambi-scène activeren" },
+  "titleFormatted": {
+    "en": "Activate scene [[scene]] at [[level]]",
+    "nl": "Activeer scène [[scene]] op [[level]]"
+  },
+  "hint": {
+    "en": "Sets all lights of a Casambi scene in one command. A level of 0% turns the scene off.",
+    "nl": "Zet alle lampen van een Casambi-scène in één opdracht. Niveau 0% zet de scène uit."
+  },
+  "args": [
+    {
+      "type": "autocomplete",
+      "name": "scene",
+      "placeholder": { "en": "Scene", "nl": "Scène" }
+    },
+    {
+      "type": "range",
+      "name": "level",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "label": "%",
+      "labelMultiplier": 100,
+      "labelDecimals": 0
+    }
+  ]
+}

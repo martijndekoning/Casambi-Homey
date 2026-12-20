@@ -5,5 +5,23 @@
       "nonew": "No networks found",
       "loading": "Loading"
     }
+  },
+  "device": {
+    "offline": "Light is offline in the Casambi network"
+  },
+  "settings": {
+    "title": "Casambi accounts",
+    "intro": "Change the password of a Casambi account here. It is checked with Casambi and applied to all lights of that account at once.",
+    "no_accounts": "No Casambi lights have been added yet.",
+    "devices": "__count__ light(s)",
+    "new_password": "New password",
+    "save": "Save for all lights",
+    "checking": "Checking with Casambi…",
+    "saved": "Saved for __count__ light(s)."
+  },
+  "errors": {
+    "account_not_found": "Casambi account not found",
+    "missing_fields": "Enter an e-mail address and password",
+    "login_failed": "Casambi did not accept this password"
   }
 }

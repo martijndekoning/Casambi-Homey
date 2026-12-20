@@ -1,6 +1,6 @@
 {
   "id": "com.synplyworks.casambi",
-  "version": "0.4.0",
+  "version": "2.1.0",
   "compatibility": ">=5.0.0",
   "sdk": 3,
   "brandColor": "#FFA500",
@@ -30,8 +30,7 @@
     "xlarge": "/assets/images/xlarge.png"
   },
   "author": {
-    "name": "Leon van der Ree",
-    "email": "leon@synplyworks.com"
+    "name": "Martijn de Koning"
   },
   "contributing": {
     "donate": {
@@ -41,8 +40,18 @@
     }
   },
   "bugs": {
-    "url": "https://github.com/lvanderree/com.synplyworks.casambi/issues"
+    "url": "https://github.com/martijndekoning/Casambi-Homey/issues"
   },
   "homeyCommunityTopicId": 42512,
-  "source": "https://github.com/lvanderree/com.synplyworks.casambi"
+  "source": "https://github.com/martijndekoning/Casambi-Homey",
+  "api": {
+    "getAccounts": {
+      "method": "GET",
+      "path": "/accounts"
+    },
+    "updatePassword": {
+      "method": "PUT",
+      "path": "/accounts"
+    }
+  }
 }

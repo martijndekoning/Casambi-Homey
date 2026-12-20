@@ -1,2 +1,27 @@
 {
+  "actions": [
+    {
+      "id": "set_white",
+      "title": {
+        "en": "Set white channel",
+        "nl": "Witkanaal instellen"
+      },
+      "titleFormatted": {
+        "en": "Set white channel to [[level]]%",
+        "nl": "Zet witkanaal op [[level]]%"
+      },
+      "args": [
+        {
+          "type": "range",
+          "name": "level",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "%",
+          "labelDecimals": 0
+        }
+      ],
+      "$filter": "capabilities=casambi_white"
+    }
+  ]
 }

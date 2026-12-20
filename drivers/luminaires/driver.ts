@@ -1,6 +1,7 @@
 import Homey from 'homey';
 import PairSession from 'homey/lib/PairSession';
 import Client, { NetworkList, NetworkState } from '../../lib/client';
+import type LuminaireDevice from './device';
 
 export default class LuminaireDriver extends Homey.Driver {
   protected supportedTypes: {
@@ -15,6 +16,11 @@ export default class LuminaireDriver extends Homey.Driver {
    */
   async onInit() {
     this.log('Casambi-LuminaireDriver has been initialized');
+
+    this.homey.flow.getActionCard('set_white')
+      .registerRunListener(async (args: { device: LuminaireDevice; level: number }) => {
+        await args.device.setWhite(args.level / 100);
+      });
 
     this.supportedTypes = {
       Luminaire: {
@@ -58,14 +64,14 @@ export default class LuminaireDriver extends Homey.Driver {
         .then((networks: NetworkList) => Object.keys(networks).includes(networkId));
     });
 
-    session.setHandler('list_devices', async () => client.getNetworks().then((networks: NetworkList) => client.getNetworkState(networkId).then((state: NetworkState) => {
+    session.setHandler('list_devices', async () => client.getNetworks().then(() => client.getNetworkState(networkId).then((state: NetworkState) => {
       // this.log(JSON.stringify(state.units, null, 4));
 
       type CasambiType = keyof typeof this.supportedTypes;
 
       return Object.values(Object.fromEntries(
         Object.entries(state.units)
-          .filter(([key, driver]) => driver.type in this.supportedTypes)
+          .filter(([, driver]) => driver.type in this.supportedTypes)
           .map(([key, driver]) => [key, {
             name: driver.name,
             data: {

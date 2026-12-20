@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": { "en": "White channel", "nl": "Witkanaal" },
+  "min": 0,
+  "max": 100,
+  "step": 1,
+  "decimals": 0,
+  "units": { "en": "%" },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "insights": false
+}
