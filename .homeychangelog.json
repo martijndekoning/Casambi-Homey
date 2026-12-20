@@ -23,5 +23,9 @@
   "2.1.0": {
     "en": "More reliable connection with automatic re-login and reconnect. Dimming via flows and turning on now use the right level instead of 100%. RGBW lights show the correct on/off state and get colour and white-channel control. New flow card to activate Casambi scenes. Change your Casambi password for all lights at once in the app settings.",
     "nl": "Betrouwbaardere verbinding met automatisch opnieuw inloggen en verbinden. Dimmen via flows en aanzetten gebruiken nu het juiste niveau in plaats van 100%. RGBW-lampen tonen de juiste aan/uit-status en krijgen kleur- en witkanaalbediening. Nieuwe flowkaart om Casambi-scènes te activeren. Wijzig je Casambi-wachtwoord voor alle lampen tegelijk in de app-instellingen."
+  },
+  "2.2.0": {
+    "en": "Relay modules (such as the Ligaair REL 240) can now be switched on and off. Multi-channel controllers (such as the CBU-PWM4 in 4-channel mode) can be added as separate lights per channel.",
+    "nl": "Relaismodules (zoals de Ligaair REL 240) zijn nu aan en uit te zetten. Meerkanaals controllers (zoals de CBU-PWM4 in 4-kanaalsmodus) zijn per kanaal als losse lamp toe te voegen."
   }
 }

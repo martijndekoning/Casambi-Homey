@@ -4,7 +4,8 @@
       "title": "Selecteer het Casambi-netwerk",
       "nonew": "Geen netwerken gevonden",
       "loading": "Ophalen"
-    }
+    },
+    "channel": "__name__ – kanaal __channel__"
   },
   "device": {
     "offline": "Lamp is offline in het Casambi-netwerk"

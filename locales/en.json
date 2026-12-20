@@ -4,7 +4,8 @@
       "title": "Select the Casambi network",
       "nonew": "No networks found",
       "loading": "Loading"
-    }
+    },
+    "channel": "__name__ – channel __channel__"
   },
   "device": {
     "offline": "Light is offline in the Casambi network"

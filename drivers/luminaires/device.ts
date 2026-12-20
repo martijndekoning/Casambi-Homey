@@ -90,9 +90,34 @@ export default class LuminaireDevice extends Homey.Device {
     await this.app.updateDeviceState(this.credentials, this.networkId, this.unitId, targetControls);
   }
 
-  protected async setDimmer(value: number) {
+  /** Output channel of a multi-channel unit (e.g. CBU-PWM4 in 4-channel mode); undefined for whole units. */
+  protected get channel(): number | undefined {
+    const { channel } = this.getData();
+    return typeof channel === 'number' ? channel : undefined;
+  }
+
+  /**
+   * How the unit is switched: 'dimmer' (normal lamps) or 'onoff' (relays such as the
+   * Ligaair REL 240, which have an OnOff control and no Dimmer). Learned from the unit's
+   * own state, so devices paired with an older version start working without re-pairing.
+   */
+  protected get mode(): 'dimmer' | 'onoff' {
+    const stored = this.getStoreValue('mode');
+    if (stored === 'dimmer' || stored === 'onoff') return stored;
+    return this.getData().relay ? 'onoff' : 'dimmer';
+  }
+
+  /** The command that sets this device to a level between 0 and 1. */
+  levelControls(value: number): object {
     const v = Math.max(0, Math.min(1, value));
-    await this.app.updateDeviceState(this.credentials, this.networkId, this.unitId, { Dimmer: { value: v } });
+    const ch = this.channel;
+    if (ch !== undefined) return { [`dimmer${ch}`]: { value: v } };
+    if (this.mode === 'onoff') return { OnOff: { value: v > 0 ? 1 : 0 } };
+    return { Dimmer: { value: v } };
+  }
+
+  protected async setDimmer(value: number) {
+    await this.app.updateDeviceState(this.credentials, this.networkId, this.unitId, this.levelControls(value));
   }
 
   protected async handleOnOffDim({ onoff, dim }: { onoff?: boolean; dim?: number }) {
@@ -137,10 +162,30 @@ export default class LuminaireDevice extends Homey.Device {
    * `dimLevel` matches it for simple lamps, but not for e.g. RGBW units (CBU-PWM4),
    * where it can stay at an old value while the lamp is off.
    */
-  static readLevel(state: any): number | undefined {
-    const dimmer = LuminaireDevice.controlsOf(state).find((c) => c.type === 'Dimmer' && typeof c.value === 'number');
-    if (dimmer) return dimmer.value;
+  static readLevel(state: any, channel?: number): number | undefined {
+    const controls = LuminaireDevice.controlsOf(state);
+    const dimmers = LuminaireDevice.dimmersOf(controls);
+    if (channel !== undefined) {
+      const c = dimmers.find((d) => d.name === `dimmer${channel}`) ?? dimmers[channel];
+      return c ? c.value : undefined;
+    }
+    if (dimmers.length) return (dimmers.find((d) => d.name === 'dimmer0') ?? dimmers[0]).value;
+    const onoff = LuminaireDevice.onOffOf(controls);
+    if (onoff) return LuminaireDevice.onOffValue(onoff) ? 1 : 0;
     return typeof state.dimLevel === 'number' ? state.dimLevel : undefined;
+  }
+
+  static dimmersOf(controls: any[]): any[] {
+    return controls.filter((c) => c.type === 'Dimmer' && typeof c.value === 'number');
+  }
+
+  static onOffOf(controls: any[]): any | undefined {
+    return controls.find((c) => c.type === 'OnOff' && c.value !== undefined);
+  }
+
+  static onOffValue(control: any): boolean {
+    const v = control.value;
+    return v === true || (typeof v === 'number' && v > 0) || v === 'on' || v === '1';
   }
 
   /** Register listeners for colour / white once the device has those capabilities. */
@@ -190,7 +235,16 @@ export default class LuminaireDevice extends Homey.Device {
     if (!this.getAvailable()) await this.setAvailable().catch(this.error);
 
     const controls = LuminaireDevice.controlsOf(state);
-    await this.syncCapabilities(controls);
+    const ch = this.channel;
+    if (ch === undefined) {
+      const mode = LuminaireDevice.dimmersOf(controls).length ? 'dimmer'
+        : LuminaireDevice.onOffOf(controls) ? 'onoff' : undefined;
+      if (mode && mode !== this.getStoreValue('mode')) {
+        await this.setStoreValue('mode', mode).catch(this.error);
+        this.log('switching mode:', mode);
+      }
+      await this.syncCapabilities(controls);
+    }
 
     const color = controls.find((c) => c.type === 'Color' && typeof c.hue === 'number');
     if (color && this.hasCapability('light_hue')) {
@@ -202,12 +256,12 @@ export default class LuminaireDevice extends Homey.Device {
       await this.setCapabilityValue('casambi_white', Math.round(white.value * 100)).catch(this.error);
     }
 
-    const level = LuminaireDevice.readLevel(state);
+    const level = LuminaireDevice.readLevel(state, ch);
     if (level === undefined) return;
 
     await this.setCapabilityValue('onoff', level > 0).catch(this.error);
     if (level > 0) {
-      await this.setCapabilityValue('dim', level).catch(this.error);
+      if (this.hasCapability('dim')) await this.setCapabilityValue('dim', level).catch(this.error);
       await this.setStoreValue('lastDim', level).catch(this.error);
     }
   }

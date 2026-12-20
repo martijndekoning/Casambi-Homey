@@ -1,16 +1,9 @@
 import Homey from 'homey';
 import PairSession from 'homey/lib/PairSession';
 import Client, { NetworkList, NetworkState } from '../../lib/client';
-import type LuminaireDevice from './device';
+import LuminaireDevice from './device';
 
 export default class LuminaireDriver extends Homey.Driver {
-  protected supportedTypes: {
-    [type: string]: {
-      capabilities: string[];
-      class: string
-    }
-  } = {};
-
   /**
    * onInit is called when the driver is initialized.
    */
@@ -21,13 +14,6 @@ export default class LuminaireDriver extends Homey.Driver {
       .registerRunListener(async (args: { device: LuminaireDevice; level: number }) => {
         await args.device.setWhite(args.level / 100);
       });
-
-    this.supportedTypes = {
-      Luminaire: {
-        class: 'light',
-        capabilities: ['onoff', 'dim'],
-      },
-    };
   }
 
   async onPair(session: PairSession) {
@@ -64,33 +50,48 @@ export default class LuminaireDriver extends Homey.Driver {
         .then((networks: NetworkList) => Object.keys(networks).includes(networkId));
     });
 
-    session.setHandler('list_devices', async () => client.getNetworks().then(() => client.getNetworkState(networkId).then((state: NetworkState) => {
-      // this.log(JSON.stringify(state.units, null, 4));
+    session.setHandler('list_devices', async () => {
+      await client.getNetworks();
+      const state: NetworkState = await client.getNetworkState(networkId);
+      return LuminaireDriver.devicesFor(state, networkId, { username, password }, (key, tokens) => this.homey.__(key, tokens));
+    });
+  }
 
-      type CasambiType = keyof typeof this.supportedTypes;
+  /**
+   * Which Homey devices a Casambi network offers:
+   * - a lamp (unit with one Dimmer, or a Luminaire without controls) → light with on/off + dim;
+   * - a unit with several Dimmer outputs (e.g. CBU-PWM4 in 4-channel mode) → one light per channel;
+   * - a unit with only an OnOff control (relay, e.g. Ligaair REL 240) → on/off switch.
+   * Sensors and buttons (no Dimmer/OnOff) are skipped.
+   */
+  static devicesFor(state: NetworkState, networkId: string, settings: { username: string; password: string },
+    translate: (key: string, tokens?: object) => string) {
+    const result: object[] = [];
+    for (const unit of Object.values(state.units ?? {}) as any[]) {
+      const controls = LuminaireDevice.controlsOf(unit);
+      const dimmers = LuminaireDevice.dimmersOf(controls);
+      const onoff = LuminaireDevice.onOffOf(controls);
+      const base = { network_id: networkId, id: unit.id, address: unit.address };
 
-      return Object.values(Object.fromEntries(
-        Object.entries(state.units)
-          .filter(([, driver]) => driver.type in this.supportedTypes)
-          .map(([key, driver]) => [key, {
-            name: driver.name,
-            data: {
-              network_id: networkId,
-              id: driver.id,
-              address: driver.address,
-            },
-            settings: {
-              // Store username & password in settings
-              // so the user can change them later
-              username,
-              password,
-            },
-            capabilities: this.supportedTypes[driver.type as CasambiType].capabilities,
-            capabilitiesOptions: {},
-            class: this.supportedTypes[driver.type as CasambiType].class,
-          }]),
-      ));
-    })));
+      if (dimmers.length > 1) {
+        dimmers.forEach((d: any, i: number) => {
+          const m = /^dimmer(\d+)$/.exec(d.name ?? '');
+          const channel = m ? Number(m[1]) : i;
+          result.push({
+            name: translate('pair.channel', { name: unit.name, channel: channel + 1 }),
+            data: { ...base, channel },
+            settings,
+            capabilities: ['onoff', 'dim'],
+            class: 'light',
+          });
+        });
+      } else if (dimmers.length === 1 || (!onoff && unit.type === 'Luminaire')) {
+        result.push({ name: unit.name, data: base, settings, capabilities: ['onoff', 'dim'], class: 'light' });
+      } else if (onoff) {
+        result.push({ name: unit.name, data: { ...base, relay: true }, settings, capabilities: ['onoff'], class: 'socket' });
+      }
+    }
+    return result;
   }
 }
 
